@@ -28,3 +28,11 @@ def set_pad_token_to_eos(tokenizer):
     tokenizer.pad_token=tokenizer.eos_token
     return tokenizer
 
+# Step 4 - generate_and_decode
+def generate_and_decode(model, tokenizer, prompt, max_new_tokens=8):
+    # TODO: tokenize prompt, generate continuation greedily, decode and return as a string
+    tokenized_inputs=tokenizer(prompt,return_tensors="pt")
+    generated_output=model.generate(**tokenized_inputs,max_new_tokens=max_new_tokens,do_sample=False)
+    text=tokenizer.decode(generated_output[0],skip_special_tokens=True)
+    return text
+
