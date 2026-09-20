@@ -46,3 +46,11 @@ def greedy_decode(logits):
     temp=logits.argmax()
     return int(temp)
 
+# Step 6 - sample_with_temperature
+def sample_with_temperature(logits, temperature):
+    # TODO: rescale logits by temperature, softmax, and sample one token id
+    scaled_logits = logits/ temperature
+    ans=torch.softmax(scaled_logits, dim=-1)
+    res=torch.multinomial(ans,1)
+    return res.item()
+
