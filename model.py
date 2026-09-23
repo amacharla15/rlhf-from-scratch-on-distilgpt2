@@ -54,3 +54,21 @@ def sample_with_temperature(logits, temperature):
     res=torch.multinomial(ans,1)
     return res.item()
 
+# Step 7 - top_k_filter
+def top_k_filter(logits, k):
+    """Keep the k largest logits and set the rest to -inf."""
+
+    actual_k = min(k, logits.shape[-1])
+
+    topk = torch.topk(logits, k=actual_k, dim=-1)
+
+    result = torch.full_like(logits, float("-inf"))
+
+    result.scatter_(
+        dim=-1,
+        index=topk.indices,
+        src=topk.values
+    )
+
+    return result
+
