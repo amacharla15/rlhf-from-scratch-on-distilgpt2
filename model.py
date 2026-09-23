@@ -86,3 +86,25 @@ def top_p_filter(logits, p):
     result[kept_indices] = logits[kept_indices]
     return result
 
+# Step 9 - build_synthetic_instruction_dataset
+def build_synthetic_instruction_dataset():
+    # TODO: return a small in-memory list of {'prompt', 'response'} dicts for SFT
+    temp=[]
+    dict1={}
+    dict1["prompt"]="what is 2+2"
+    dict1["response"]="4"
+    temp.append(dict1)
+    dict2={}
+    dict2["prompt"]="what is 4+2"
+    dict2["response"]="6"
+    temp.append(dict2)
+    dict3={}
+    dict3["prompt"]="what is 4+4"
+    dict3["response"]="8"
+    temp.append(dict3)
+    dict4={}
+    dict4["prompt"]="what is 4+3"
+    dict4["response"]="7"
+    temp.append(dict4)
+    return temp
+
