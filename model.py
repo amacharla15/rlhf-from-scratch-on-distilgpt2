@@ -123,3 +123,10 @@ def apply_template(examples):
         res.append(temp)
     return res
 
+# Step 12 - tokenize_example
+def tokenize_example(tokenizer, text, max_length=64):
+    # TODO: encode `text` with truncation at max_length, no padding, return list[int]
+    tokenized_inputs=tokenizer(text,truncation=True,max_length=max_length, padding = False)
+    res=[]
+    return tokenized_inputs["input_ids"]
+
