@@ -108,3 +108,9 @@ def build_synthetic_instruction_dataset():
     temp.append(dict4)
     return temp
 
+# Step 10 - format_example
+def format_example(example):
+    # TODO: render {'prompt','response'} into one training string with role markers
+    temp="### Instruction:\n"+example["prompt"]+"\n\n### Response:\n"+example["response"]
+    return temp
+
