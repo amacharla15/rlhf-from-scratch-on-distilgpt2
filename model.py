@@ -114,3 +114,12 @@ def format_example(example):
     temp="### Instruction:\n"+example["prompt"]+"\n\n### Response:\n"+example["response"]
     return temp
 
+# Step 11 - apply_template
+def apply_template(examples):
+    # TODO: apply format_example to each item in examples and return the list of strings.
+    res=[]
+    for i in examples:
+        temp="### Instruction:\n"+i["prompt"]+"\n\n### Response:\n"+i["response"]
+        res.append(temp)
+    return res
+
