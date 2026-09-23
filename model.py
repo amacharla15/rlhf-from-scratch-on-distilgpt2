@@ -72,3 +72,17 @@ def top_k_filter(logits, k):
 
     return result
 
+# Step 8 - top_p_filter
+def top_p_filter(logits, p):
+    # TODO: mask logits outside the smallest cumulative-probability nucleus of size p.
+    logits = torch.tensor(logits, dtype=torch.float32)
+    normal=torch.softmax(logits, dim=-1)
+    sorted_probs, sorted_indices= torch.sort(normal, descending=True)
+    cum_values=torch.cumsum(sorted_probs,dim=-1)
+    res=cum_values-sorted_probs
+    keep=res<p
+    kept_indices = sorted_indices[keep]
+    result = torch.full_like(logits, float("-inf"))
+    result[kept_indices] = logits[kept_indices]
+    return result
+
