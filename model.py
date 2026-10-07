@@ -130,3 +130,51 @@ def tokenize_example(tokenizer, text, max_length=64):
     res=[]
     return tokenized_inputs["input_ids"]
 
+# Step 13 - build_labels
+def build_labels(input_ids):
+    # TODO: return a fresh list equal to input_ids to serve as next-token labels
+    labels=list(input_ids)
+    return labels
+
+# Step 14 - mask_prompt_labels
+def mask_prompt_labels(labels, prompt_length):
+    # TODO: replace the first prompt_length entries of labels with -100 and return the new list
+    n=len(labels)
+    labels_copy=list(labels)
+    t=prompt_length
+    if n<prompt_length:
+        t=n 
+    for i in range(0,t):
+        labels_copy[i]=-100
+    return labels_copy
+
+# Step 15 - pad_batch
+def pad_batch(sequences, pad_id):
+    # TODO: right-pad a list of token id sequences to the longest length using pad_id
+    sequences_dup=[]
+    for i in sequences:
+        sequences_dup.append(list(i))
+    longest_length=0
+    for i in sequences_dup:
+        if len(i)>longest_length:
+            longest_length=len(i)
+    for i in sequences_dup:
+        if len(i)!=longest_length:
+            for j in range(0,longest_length-len(i)):
+                i.append(pad_id)
+    return sequences_dup
+
+# Step 16 - make_attention_mask
+def make_attention_mask(padded_ids, pad_id):
+    # TODO: return a same-shape 0/1 mask with 1 where token != pad_id else 0
+    padid_dup=[]
+    for i in padded_ids:
+        padid_dup.append(list(i))
+    for i in padid_dup:
+        for j in range(0,len(i)):
+            if i[j]!=pad_id:
+                i[j]=1
+            else:
+                i[j]=0
+    return padid_dup
+

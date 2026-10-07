@@ -22,6 +22,10 @@ python scaffold.py
 - [x] **10.** format_example
 - [x] **11.** apply_template
 - [x] **12.** tokenize_example
+- [x] **13.** build_labels
+- [x] **14.** mask_prompt_labels
+- [x] **15.** pad_batch
+- [x] **16.** make_attention_mask
 
 ---
 
