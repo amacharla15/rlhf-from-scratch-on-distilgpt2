@@ -11,7 +11,7 @@ from model import *  # noqa: F401, F403 (pulls in your solution functions)
 import numpy as np
 import torch
 
-from solution import (
+from model import (
     load_distilgpt2_tokenizer,
     load_distilgpt2_model,
     set_pad_token_to_eos,
