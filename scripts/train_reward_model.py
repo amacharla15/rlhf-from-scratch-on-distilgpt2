@@ -14,7 +14,7 @@ from rlhf.data import pair_batch, split_pair_batch
 from rlhf.lora import inject_lora, lora_state_dict
 from rlhf.models import LORA_CFG, load_sft
 from rlhf.optim import AdamW, WarmupLinear
-from rlhf.utils import CKPT, RESULTS, Timer, load_tokenizer, save_json, set_seed, setup_torch
+from rlhf.utils import CKPT, TRAINING_LOGS, Timer, load_tokenizer, save_json, set_seed, setup_torch
 
 
 @torch.no_grad()
@@ -93,7 +93,7 @@ def main():
     (CKPT / name).mkdir(parents=True, exist_ok=True)
     torch.save({"lora": lora_state_dict(model), "lora_cfg": LORA_CFG, "head": head.state_dict(), "norm": norm},
                CKPT / name / "adapter.pt")
-    save_json(log, RESULTS / "logs" / f"{name}.json")
+    save_json(log, TRAINING_LOGS / f"{name}.json")
     print(f"saved RM ({timer():.0f}s); score norm {norm}")
 
 

@@ -6,9 +6,9 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from rlhf.utils import RESULTS, load_json
+from rlhf.utils import FIGURES, RESULTS, TRAINING_LOGS, load_json
 
-LOGS = RESULTS / "logs"
+LOGS = TRAINING_LOGS
 C = {"drgrpo": "#db2777", "drgrpo_s1": "#db2777", "base": "#d1d5db", "sft": "#6b7280", "grpo": "#059669", "grpo_s1": "#059669", "grpo_s2": "#059669", "drgrpo_s2": "#db2777", "ppo": "#2563eb",
      "ppo_s1": "#2563eb", "dpo": "#dc2626", "ipo": "#ea580c", "kto": "#ca8a04", "orpo": "#9333ea",
      "simpo": "#0891b2", "grpo_nokl": "#86efac", "grpo_g8": "#065f46"}
@@ -52,7 +52,7 @@ def rl_figure():
             ax[k].set(title=title, xlabel="iteration (32 rollouts each)")
     ax[0].legend(fontsize=8, loc="lower right")
     fig.tight_layout()
-    fig.savefig(RESULTS / "grpo_vs_ppo.png", dpi=130)
+    fig.savefig(FIGURES / "grpo_vs_ppo.png", dpi=130)
 
 
 def stage_figure():
@@ -81,7 +81,7 @@ def stage_figure():
     ax[2].set(title="Offline methods: mean token log-prob", xlabel="step", ylim=(-12, 0.5))
     ax[2].legend(fontsize=7, ncol=2)
     fig.tight_layout()
-    fig.savefig(RESULTS / "training_curves.png", dpi=130)
+    fig.savefig(FIGURES / "training_curves.png", dpi=130)
 
 
 def overoptimisation_figure():
@@ -107,7 +107,7 @@ def overoptimisation_figure():
     ax.grid(alpha=0.3)
     ax.legend(fontsize=8)
     fig.tight_layout()
-    fig.savefig(RESULTS / "overoptimisation.png", dpi=130)
+    fig.savefig(FIGURES / "overoptimisation.png", dpi=130)
 
 
 def eval_figure():
@@ -129,12 +129,13 @@ def eval_figure():
     ax[1].set(title="Gold reward vs KL(policy || SFT)", xlabel="KL to SFT (nats / sampled response)", ylabel="gold")
     ax[1].grid(alpha=0.3)
     fig.tight_layout()
-    fig.savefig(RESULTS / "eval_summary.png", dpi=130)
+    fig.savefig(FIGURES / "eval_summary.png", dpi=130)
 
 
 if __name__ == "__main__":
+    FIGURES.mkdir(parents=True, exist_ok=True)
     rl_figure()
     stage_figure()
     eval_figure()
     overoptimisation_figure()
-    print("wrote figures to", RESULTS)
+    print("wrote figures to", FIGURES)

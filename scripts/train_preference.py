@@ -18,7 +18,7 @@ from rlhf.data import pair_batch, response_batch
 from rlhf.lora import adapters_disabled
 from rlhf.models import new_lora_policy, save_lora
 from rlhf.optim import AdamW, WarmupLinear
-from rlhf.utils import RESULTS, Timer, load_tokenizer, save_json, set_seed, setup_torch
+from rlhf.utils import TRAINING_LOGS, Timer, load_tokenizer, save_json, set_seed, setup_torch
 
 DEFAULTS = {  # method: (lr, hyper-parameters)
     "dpo": (2e-4, {"beta": 0.1}),
@@ -135,7 +135,7 @@ def main():
                       f"logp_r {rec['avg_logp_rejected']:.3f}{extra} [{timer():.0f}s]")
     log["train_seconds"] = timer()
     save_lora(policy, name, {"method": args.method, "hp": hp})
-    save_json(log, RESULTS / "logs" / f"{name}.json")
+    save_json(log, TRAINING_LOGS / f"{name}.json")
     print(f"saved {name} adapter ({timer():.0f}s)")
 
 

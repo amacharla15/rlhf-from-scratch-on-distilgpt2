@@ -1,9 +1,15 @@
 """
 RLHF from Scratch on DistilGPT2 scaffold.
 
-Run this with: python scaffold.py
-Uses functions defined in model.py.
+Original Deep-ML project harness, kept for provenance.
+Run from the repository root:  python coursework/scaffold.py
+Uses functions defined in ../model.py (sshleifer/tiny-gpt2, so the printed numbers are meaningless).
 """
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from model import *  # noqa: F401, F403 (pulls in your solution functions)
 

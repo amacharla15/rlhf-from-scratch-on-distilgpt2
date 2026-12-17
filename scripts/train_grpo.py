@@ -19,7 +19,7 @@ from rlhf import task
 from rlhf.lora import adapters_disabled
 from rlhf.models import load_reward_model, new_lora_policy, save_lora
 from rlhf.optim import AdamW
-from rlhf.utils import RESULTS, Timer, load_tokenizer, save_json, set_seed, setup_torch
+from rlhf.utils import TRAINING_LOGS, Timer, load_tokenizer, save_json, set_seed, setup_torch
 
 
 def token_logps(policy, ids, attn, resp):
@@ -114,7 +114,7 @@ def main():
 
     log["train_seconds"] = timer()
     save_lora(policy, args.name, {"method": "grpo"})
-    save_json(log, RESULTS / "logs" / f"{args.name}.json")
+    save_json(log, TRAINING_LOGS / f"{args.name}.json")
     print(f"saved {args.name} adapter ({timer():.0f}s)")
 
 

@@ -17,6 +17,8 @@ BASE_MODEL = os.environ.get("RLHF_BASE_MODEL", "distilbert/distilgpt2")
 ROOT = Path(__file__).resolve().parent.parent
 CKPT = Path(os.environ.get("RLHF_CKPT_DIR", ROOT / "checkpoints"))
 RESULTS = ROOT / "results"
+TRAINING_LOGS = RESULTS / "training_logs"
+FIGURES = RESULTS / "figures"
 
 
 def set_seed(seed: int) -> None:

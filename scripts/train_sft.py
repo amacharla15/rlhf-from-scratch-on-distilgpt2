@@ -11,7 +11,7 @@ from model import (build_synthetic_instruction_dataset, count_trainable_params, 
 from rlhf.data import sft_batch
 from rlhf.models import sft_path
 from rlhf.optim import AdamW, WarmupLinear
-from rlhf.utils import BASE_MODEL, RESULTS, Timer, load_model, load_tokenizer, save_json, set_seed, setup_torch
+from rlhf.utils import BASE_MODEL, TRAINING_LOGS, Timer, load_model, load_tokenizer, save_json, set_seed, setup_torch
 
 
 def main():
@@ -60,7 +60,7 @@ def main():
     log["train_seconds"] = timer()
     model.save_pretrained(sft_path())
     tok.save_pretrained(sft_path())
-    save_json(log, RESULTS / "logs" / "sft.json")
+    save_json(log, TRAINING_LOGS / "sft.json")
     print(f"saved SFT model to {sft_path()} ({timer():.0f}s)")
 
 
