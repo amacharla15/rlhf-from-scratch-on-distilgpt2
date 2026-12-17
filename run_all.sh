@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Full pipeline on CPU. Checkpoints go to ./checkpoints (git-ignored), metrics to ./results.
+# Full pipeline. Checkpoints go to ./checkpoints (git-ignored), metrics to ./results.
 set -euo pipefail
 cd "$(dirname "$0")"
 export PYTHONUNBUFFERED=1

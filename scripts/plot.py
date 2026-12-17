@@ -1,4 +1,4 @@
-"""Figures from results/logs/*.json and results/eval.json."""
+"""Figures from results/training_logs/*.json and results/eval.json."""
 import _bootstrap  # noqa: F401
 import matplotlib
 
