@@ -9,7 +9,7 @@ import numpy as np
 from rlhf.utils import RESULTS, load_json
 
 LOGS = RESULTS / "logs"
-C = {"base": "#d1d5db", "sft": "#6b7280", "grpo": "#059669", "grpo_s1": "#059669", "ppo": "#2563eb",
+C = {"drgrpo": "#db2777", "drgrpo_s1": "#db2777", "base": "#d1d5db", "sft": "#6b7280", "grpo": "#059669", "grpo_s1": "#059669", "grpo_s2": "#059669", "drgrpo_s2": "#db2777", "ppo": "#2563eb",
      "ppo_s1": "#2563eb", "dpo": "#dc2626", "ipo": "#ea580c", "kto": "#ca8a04", "orpo": "#9333ea",
      "simpo": "#0891b2", "grpo_nokl": "#86efac", "grpo_g8": "#065f46"}
 
@@ -28,9 +28,10 @@ def load_iters(name):
 
 def rl_figure():
     """GRPO vs PPO (+ GRPO ablations): gold reward, RM score and KL per iteration."""
-    runs = {"GRPO (G=4)": ["grpo", "grpo_s1"], "PPO": ["ppo", "ppo_s1"],
-            "GRPO, no KL (beta=0)": ["grpo_nokl"], "GRPO (G=8)": ["grpo_g8"]}
-    colors = {"GRPO (G=4)": C["grpo"], "PPO": C["ppo"], "GRPO, no KL (beta=0)": C["grpo_nokl"], "GRPO (G=8)": C["grpo_g8"]}
+    runs = {"GRPO (std-scaled, G=4)": ["grpo", "grpo_s1", "grpo_s2"], "Dr. GRPO (mean-centred, G=4)": ["drgrpo", "drgrpo_s1", "drgrpo_s2"],
+            "PPO": ["ppo", "ppo_s1"], "GRPO, no KL (beta=0)": ["grpo_nokl"], "GRPO (G=8)": ["grpo_g8"]}
+    colors = {"GRPO (std-scaled, G=4)": C["grpo"], "Dr. GRPO (mean-centred, G=4)": C["drgrpo"], "PPO": C["ppo"],
+              "GRPO, no KL (beta=0)": C["grpo_nokl"], "GRPO (G=8)": C["grpo_g8"]}
     fig, ax = plt.subplots(1, 3, figsize=(15, 4.2))
     for label, names in runs.items():
         logs = [load_iters(n) for n in names]
@@ -39,7 +40,7 @@ def rl_figure():
             continue
         for k, (key, title) in enumerate([("gold", "Gold reward of rollouts (never optimised)"),
                                           ("rm_score_norm", "Reward-model score (normalised, optimised)"),
-                                          ("kl", "KL(policy || SFT) per response, nats")]):
+                                          ("kl_k3", "KL(policy || SFT) per response, nats (k3)")]):
             curves = np.array([[r[key] for r in lg] for lg in logs])
             mean = curves.mean(0)
             xs, ys = smooth(mean)
@@ -83,11 +84,37 @@ def stage_figure():
     fig.savefig(RESULTS / "training_curves.png", dpi=130)
 
 
+def overoptimisation_figure():
+    """Held-out gold reward vs KL for checkpoints along each RL run."""
+    if not (RESULTS / "eval.json").exists():
+        return
+    ev = load_json(RESULTS / "eval.json")["models"]
+    fig, ax = plt.subplots(figsize=(7, 4.5))
+    sft = ev["sft"]
+    for run in ["grpo_s1", "grpo_s2", "grpo_g8", "drgrpo", "drgrpo_s1", "drgrpo_s2", "ppo_s1"]:
+        pts = [(0.0, sft["gold"], sft["rm"])]
+        for k in (20, 40):
+            if f"{run}/it{k}" in ev:
+                pts.append((ev[f"{run}/it{k}"]["kl_sft"], ev[f"{run}/it{k}"]["gold"], ev[f"{run}/it{k}"]["rm"]))
+        if run not in ev or len(pts) == 1:  # skip runs without intermediate checkpoints
+            continue
+        pts.append((ev[run]["kl_sft"], ev[run]["gold"], ev[run]["rm"]))
+        xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+        ax.plot(xs, ys, marker="o", color=C.get(run, "#999"), alpha=0.9, label=run,
+                ls="--" if run[-3:] in ("_s1", "_s2") else "-")
+    ax.set(title="Over-optimisation: held-out gold reward along training\n(points: SFT -> it20 -> it40 -> it60)",
+           xlabel="KL(policy || SFT), nats / sampled response", ylabel="gold reward (greedy, held-out topics)")
+    ax.grid(alpha=0.3)
+    ax.legend(fontsize=8)
+    fig.tight_layout()
+    fig.savefig(RESULTS / "overoptimisation.png", dpi=130)
+
+
 def eval_figure():
     if not (RESULTS / "eval.json").exists():
         return
     ev = load_json(RESULTS / "eval.json")["models"]
-    names = list(ev)
+    names = [n for n in ev if "/" not in n]
     fig, ax = plt.subplots(1, 2, figsize=(14, 4.5))
     ax[0].bar(names, [ev[n]["gold"] for n in names], color=[C.get(n, "#999") for n in names])
     for i, n in enumerate(names):
@@ -109,4 +136,5 @@ if __name__ == "__main__":
     rl_figure()
     stage_figure()
     eval_figure()
+    overoptimisation_figure()
     print("wrote figures to", RESULTS)

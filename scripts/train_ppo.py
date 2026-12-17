@@ -51,6 +51,7 @@ def main():
     ap.add_argument("--gamma", type=float, default=1.0)
     ap.add_argument("--lam", type=float, default=0.95)
     ap.add_argument("--missing_eos_penalty", type=float, default=1.0)
+    ap.add_argument("--save_every", type=int, default=20, help="also save adapters every N iterations")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--name", default="ppo")
     args = ap.parse_args()
@@ -123,13 +124,15 @@ def main():
                "gold": sum(gold) / len(gold), "kl": (kl.sum(-1)).mean().item(),
                "kl_k3": per_token_kl(old_logp, ref_logp, mask, "k3").sum(-1).mean().item(),
                "resp_len": resp_len.mean().item(), "eos_rate": ended.float().mean().item(),
-               **{k: sum(s[k] for s in stats) / len(stats) for k in stats[0]}, "time": timer()}
+               **{f"update_{k}": sum(s[k] for s in stats) / len(stats) for k in stats[0]}, "time": timer()}
         log["iters"].append(rec)
         print(f"it {it + 1}/{args.iterations} rm {rec['rm_score']:.3f} gold {rec['gold']:.3f} kl {rec['kl']:.3f} "
-              f"len {rec['resp_len']:.1f} eos {rec['eos_rate']:.2f} clip {rec['clipfrac']:.3f} "
-              f"approx_kl {rec['approx_kl']:.4f} vloss {rec['value_loss']:.3f} [{timer():.0f}s]")
+              f"len {rec['resp_len']:.1f} eos {rec['eos_rate']:.2f} clip {rec['update_clipfrac']:.3f} "
+              f"approx_kl {rec['update_approx_kl']:.4f} vloss {rec['update_value_loss']:.3f} [{timer():.0f}s]")
         if (it + 1) % 10 == 0:
             print("   sample:", repr(prompts[0]), "->", repr(texts[0][:120]))
+        if args.save_every and (it + 1) % args.save_every == 0 and it + 1 < args.iterations:
+            save_lora(policy, f"{args.name}/it{it + 1}", {"method": "ppo"})
 
     log["train_seconds"] = timer()
     save_lora(policy, args.name, {"method": "ppo", "value_head": value_head.state_dict()})

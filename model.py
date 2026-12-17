@@ -671,12 +671,18 @@ def batch_sequence_logprob(model, input_ids, attention_mask, response_mask, aver
 
 # --- Extension (not one of the 65 Deep-ML steps): GRPO ----------------------
 
-def group_relative_advantages(rewards, group_size, eps=1e-6):
+def group_relative_advantages(rewards, group_size, scale=True, eps=1e-6):
     """GRPO advantages (Shao et al. 2024): rewards (B,) laid out as consecutive
     groups of `group_size` samples of the same prompt; each sample's advantage
-    is its reward standardised within its own group. Replaces the value head."""
+    is its reward standardised within its own group. Replaces the value head.
+
+    scale=False only mean-centres (the "Dr. GRPO" variant, Liu et al. 2025):
+    dividing by a tiny within-group std amplifies small reward-model noise
+    between near-identical responses into full-size advantages."""
     r = rewards.reshape(-1, group_size)
-    adv = (r - r.mean(-1, keepdim=True)) / (r.std(-1, keepdim=True) + eps)
+    adv = r - r.mean(-1, keepdim=True)
+    if scale:
+        adv = adv / (r.std(-1, keepdim=True) + eps)
     return adv.reshape(-1)
 
 

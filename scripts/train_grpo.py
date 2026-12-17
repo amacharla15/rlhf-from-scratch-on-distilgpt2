@@ -40,6 +40,8 @@ def main():
     ap.add_argument("--beta", type=float, default=0.04)
     ap.add_argument("--clip_eps", type=float, default=0.2)
     ap.add_argument("--missing_eos_penalty", type=float, default=1.0)
+    ap.add_argument("--no_std_scale", action="store_true", help="Dr. GRPO: mean-centre only")
+    ap.add_argument("--save_every", type=int, default=20, help="also save adapters every N iterations")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--name", default="grpo")
     args = ap.parse_args()
@@ -73,7 +75,7 @@ def main():
         with torch.no_grad():
             raw = torch.tensor(score_batch_with_reward(rm, tok, prompts, texts))
             score = (raw - rm["norm"]["mean"]) / rm["norm"]["std"] - args.missing_eos_penalty * (~ended).float()
-            adv = group_relative_advantages(score, G)
+            adv = group_relative_advantages(score, G, scale=not args.no_std_scale)
             old_logp, mask = token_logps(policy, ids, attn, resp)
             with adapters_disabled(policy):
                 ref_logp, _ = token_logps(policy, ids, attn, resp)
@@ -100,12 +102,15 @@ def main():
                "kl_k3": per_token_kl(old_logp, ref_logp, mask, "k3").sum(-1).mean().item(),
                "resp_len": mask.sum(-1).mean().item(), "eos_rate": ended.float().mean().item(),
                "zero_adv_groups": float((score.reshape(-1, G).std(-1) < 1e-6).float().mean()),
-               **{k: sum(s[k] for s in stats) / len(stats) for k in stats[0]}, "time": timer()}
+               # update stats are prefixed so they cannot overwrite rollout metrics (grpo_loss also returns "kl")
+               **{f"update_{k}": sum(s[k] for s in stats) / len(stats) for k in stats[0]}, "time": timer()}
         log["iters"].append(rec)
         print(f"it {it + 1}/{args.iterations} rm {rec['rm_score']:.3f} gold {rec['gold']:.3f} kl {rec['kl']:.3f} "
               f"len {rec['resp_len']:.1f} eos {rec['eos_rate']:.2f} [{timer():.0f}s]")
         if (it + 1) % 10 == 0:
             print("   sample:", repr(prompts[0]), "->", repr(texts[0][:120]))
+        if args.save_every and (it + 1) % args.save_every == 0 and it + 1 < args.iterations:
+            save_lora(policy, f"{args.name}/it{it + 1}", {"method": "grpo"})
 
     log["train_seconds"] = timer()
     save_lora(policy, args.name, {"method": "grpo"})

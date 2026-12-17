@@ -103,3 +103,13 @@ def test_grpo_extension():
     mask = torch.ones(3, 4)
     out = grpo_loss(lp, lp, lp, adv[:3], mask, beta=0.1)
     assert out["kl"].abs() < 1e-6 and out["loss"].abs() < 1e-6  # zero-mean adv, ratio 1, no KL
+
+
+def test_dr_grpo_unscaled_advantages():
+    from model import group_relative_advantages
+    r = torch.tensor([1.0, 1.01, 5.0, 7.0])
+    scaled = group_relative_advantages(r, 2)
+    unscaled = group_relative_advantages(r, 2, scale=False)
+    # a 0.01 reward gap becomes a full +-0.71 advantage when std-scaled
+    assert torch.allclose(scaled[:2].abs(), scaled[2:].abs(), atol=1e-2)
+    assert torch.allclose(unscaled, torch.tensor([-0.005, 0.005, -1.0, 1.0]), atol=1e-6)

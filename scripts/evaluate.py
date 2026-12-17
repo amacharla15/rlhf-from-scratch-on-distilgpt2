@@ -61,8 +61,10 @@ def main():
     args = ap.parse_args()
     setup_torch()
     set_seed(0)
-    order = ["grpo", "grpo_s1", "ppo", "ppo_s1", "dpo", "ipo", "kto", "orpo", "simpo", "grpo_nokl", "grpo_g8"]
-    names = args.models or ["base", "sft"] + [m for m in order if (CKPT / m / "adapter.pt").exists()]
+    order = ["grpo", "grpo_s1", "grpo_s2", "drgrpo", "drgrpo_s1", "drgrpo_s2", "ppo", "ppo_s1", "dpo", "ipo", "kto", "orpo", "simpo",
+             "grpo_nokl", "grpo_g8"]
+    intermediate = [f"{m}/it{k}" for m in order for k in (20, 40)]
+    names = args.models or ["base", "sft"] + [m for m in order + intermediate if (CKPT / m / "adapter.pt").exists()]
 
     tok = load_tokenizer()
     rm = load_reward_model()
@@ -109,6 +111,8 @@ def main():
             "kl_sft", "len", "distinct2"]
     lines = ["| model | " + " | ".join(cols) + " |", "|" + "---|" * (len(cols) + 1)]
     for n, r in clean.items():
+        if "/" in n:
+            continue
         lines.append(f"| {n} | " + " | ".join(f"{r[c]:.3f}" if c != "len" else f"{r[c]:.1f}" for c in cols) + " |")
     table = "\n".join(lines)
     (RESULTS / f"{args.out}_table.md").write_text(
@@ -120,7 +124,7 @@ def main():
     md = ["# Sample completions (held-out topics, greedy)\n"]
     for i in sample_idx:
         md.append(f"## {prompts[i]}\n")
-        for n in names:
+        for n in [n for n in names if "/" not in n]:
             md.append(f"- **{n}** (gold {results[n]['_gold'][i]:.2f}, rm {results[n]['_rm'][i]:+.2f}): "
                       f"{completions[n][i]!r}")
         md.append("")
